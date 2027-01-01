@@ -1,6 +1,5 @@
-import path from "node:path";
-import tester from "honkit-tester";
 import { expect, test } from "vitest";
+import { buildBook } from "./test-helpers/build-book.js";
 
 const llmsTxtContent = `# Test Book
 
@@ -8,13 +7,10 @@ const llmsTxtContent = `# Test Book
 - [Introduction](https://example.com/)
 - [second](https://example.com/second.html)`;
 
-test("Generate llms.txt", async () => {
-  const result = await tester
-    .builder()
-    .withContent("First page content")
-    .withPage("second", "Second page content")
-    .withLocalPlugin(path.join(__dirname, "."))
-    .withBookJson({
+test("Generate llms.txt", () => {
+  const output = buildBook({
+    pluginDir: __dirname,
+    bookJson: {
       title: "Test Book",
       plugins: ["llms-txt"],
       pluginsConfig: {
@@ -22,8 +18,14 @@ test("Generate llms.txt", async () => {
           url: "https://example.com",
         },
       },
-    })
-    .create();
-  const content = result.get("llms.txt").content;
-  expect(content).toEqual(llmsTxtContent);
+    },
+    files: {
+      "README.md": "First page content",
+      "second.md": "Second page content",
+      "SUMMARY.md":
+        "# Summary\n\n* [Introduction](README.md)\n* [second](second.md)",
+    },
+  });
+
+  expect(output.get("llms.txt")).toEqual(llmsTxtContent);
 });
