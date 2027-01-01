@@ -61,3 +61,18 @@ export function buildBook({ pluginDir, bookJson, files }) {
     fs.rmSync(bookDir, { recursive: true, force: true });
   }
 }
+
+/**
+ * @param {string} html
+ * @returns {string}
+ */
+export function extractPageContent(html) {
+  const openTag = '<section class="normal markdown-section">';
+  const start = html.indexOf(openTag);
+  // The page content itself may contain <section> elements.
+  const end = html.lastIndexOf("</section>");
+  if (start === -1 || end === -1) {
+    throw new Error("Page content is not found in the HTML");
+  }
+  return html.slice(start + openTag.length, end).trim();
+}
